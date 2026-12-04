@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090b13">
+<title>NEXORA CALCULATOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#292044,#090b13 60%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.app{max-width:480px;margin:auto;padding:20px 16px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:linear-gradient(135deg,#b69aff,#7353e8);width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:25px}
+.brand h3{font-size:15px;letter-spacing:2px;margin:0}
+.brand small{font-size:10px;color:#999;letter-spacing:2px}
+.header button,.tab{background:#191d2b;border:1px solid #30354a;color:white;border-radius:12px;padding:12px}
+.tabs{display:flex;background:#141827;border-radius:13px;padding:4px;margin-bottom:15px}
+.tab{flex:1;border:0;color:#929bb0;background:transparent}
+.tab.active{background:#30264b;color:#c9b5ff}
+.display{background:linear-gradient(145deg,#191e2e,#111522);border:1px solid #30364c;border-radius:23px;padding:20px;min-height:145px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:15px}
+.mode{font-size:10px;color:#a68aff;letter-spacing:2px;margin-bottom:12px}
+.expression{text-align:right;color:#a3abc0;min-height:24px;overflow-wrap:anywhere}
+.result{text-align:right;font-size:43px;font-weight:bold;margin-top:8px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.key{height:61px;border-radius:17px;border:1px solid #30364a;background:#1b2030;color:#fff;font-size:20px;font-weight:bold}
+.key:active{background:#393052}
+.fn{background:#252039;color:#c6afff}
+.op{background:#302546;color:#cbb8ff}
+.clear{background:#3b2030;color:#ff8da6}
+.equal{background:linear-gradient(135deg,#b294ff,#7552e8);border:0;font-size:25px}
+.science{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.science.show{display:grid}
+.science .key{height:47px;font-size:14px}
+.panel{display:none;position:fixed;inset:0;background:#080910ed;z-index:4;padding:20px;overflow:auto}
+.panel.show{display:block}
+.panelbox{max-width:450px;margin:40px auto;background:#171c2a;border:1px solid #343a50;border-radius:20px;padding:20px}
+.panel button{background:#302546;color:white;border:0;border-radius:10px;padding:10px}
+.historyitem{padding:13px;border-bottom:1px solid #34394b;color:#ccc}
+.historyitem b{float:right;color:#c7b3ff}
+input,select{padding:12px;background:#0c101b;color:white;border:1px solid #434961;border-radius:9px;width:100%;margin:8px 0}
+footer{text-align:center;color:#626b82;font-size:10px;letter-spacing:2px;padding:22px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+ <div class="brand"><div class="logo">∑</div><div><h3>NEXORA</h3><small>CALCULATOR PRO</small></div></div>
+ <div><button onclick="showPanel('history')">◷</button> <button onclick="showPanel('settings')">⚙</button></div>
+</header>
+
+<div class="tabs">
+ <button class="tab active" id="basicTab" onclick="mode(false)">BASIC</button>
+ <button class="tab" id="sciTab" onclick="mode(true)">SCIENTIFIC</button>
+ <button class="tab" onclick="showPanel('tools')">TOOLS</button>
+</div>
+
+<div class="display">
+ <div class="mode" id="modeLabel">STANDARD MODE · DEG</div>
+ <div class="expression" id="expression">Ready</div>
+ <div class="result" id="result">0</div>
+</div>
+
+<div class="science" id="science">
+ <button class="key fn" onclick="add('sin(')">sin</button>
+ <button class="key fn" onclick="add('cos(')">cos</button>
+ <button class="key fn" onclick="add('tan(')">tan</button>
+ <button class="key fn" onclick="add('Math.PI')">π</button>
+ <button class="key fn" onclick="add('sqrt(')">√</button>
+ <button class="key fn" onclick="add('log(')">log</button>
+ <button class="key fn" onclick="add('ln(')">ln</button>
+ <button class="key fn" onclick="add('^')">xʸ</button>
+ <button class="key fn" onclick="add('(')">(</button>
+ <button class="key fn" onclick="add(')')">)</button>
+ <button class="key fn" onclick="add('!')">x!</button>
+ <button class="key fn" onclick="add('^2')">x²</button>
+</div>
+
+<div class="keys">
+ <button class="key clear" onclick="clearCalc()">AC</button>
+ <button class="key fn" onclick="sign()">+/−</button>
+ <button class="key fn" onclick="add('%')">%</button>
+ <button class="key op" onclick="add('/')">÷</button>
+ <button class="key" onclick="add('7')">7</button>
+ <button class="key" onclick="add('8')">8</button>
+ <button class="key" onclick="add('9')">9</button>
+ <button class="key op" onclick="add('*')">×</button>
+ <button class="key" onclick="add('4')">4</button>
+ <button class="key" onclick="add('5')">5</button>
+ <button class="key" onclick="add('6')">6</button>
+ <button class="key op" onclick="add('-')">−</button>
+ <button class="key" onclick="add('1')">1</button>
+ <button class="key" onclick="add('2')">2</button>
+ <button class="key" onclick="add('3')">3</button>
+ <button class="key op" onclick="add('+')">+</button>
+ <button class="key" style="grid-column:span 2" onclick="add('0')">0</button>
+ <button class="key" onclick="add('.')">.</button>
+ <button class="key equal" onclick="calculate()">=</button>
+</div>
+<footer>NEXORA TECHNOLOGIES · VERSION 1.0</footer>
+</div>
+
+<div class="panel" id="history">
+ <div class="panelbox">
+ <h2>Calculation History</h2>
+ <div id="historyList">No calculations yet.</div>
+ <button onclick="historyData=[];renderHistory()">Clear history</button>
+ <button onclick="hidePanels()">Close</button>
+ </div>
+</div>
+
+<div class="panel" id="settings">
+ <div class="panelbox">
+ <h2>Settings</h2>
+ <label>Angle mode</label>
+ <select id="angle" onchange="updateMode()">
+ <option value="DEG">Degrees</option>
+ <option value="RAD">Radians</option>
+ </select>
+ <p>NEXORA CALCULATOR · Version 1.0</p>
+ <button onclick="hidePanels()">Close</button>
+ </div>
+</div>
+
+<div class="panel" id="tools">
+ <div class="panelbox">
+ <h2>Quick Tools</h2>
+ <label>Percentage calculator</label>
+ <input id="number" type="number" placeholder="Enter number">
+ <input id="percent" type="number" placeholder="Enter percentage">
+ <button onclick="percentage()">Calculate percentage</button>
+ <p id="toolResult"></p>
+ <hr>
+ <label>Discount calculator</label>
+ <input id="price" type="number" placeholder="Original price">
+ <input id="discount" type="number" placeholder="Discount percentage">
+ <button onclick="discountCalc()">Calculate discount</button>
+ <p id="discountResult"></p>
+ <button onclick="hidePanels()">Close</button>
+ </div>
+</div>
+
+<script>
+let expression='',historyData=[],degrees=true;
+const $=id=>document.getElementById(id);
+
+function add(value){
+ expression+=value;
+ $('expression').textContent=expression;
+ $('result').textContent='';
+}
+function clearCalc(){
+ expression='';
+ $('expression').textContent='Ready';
+ $('result').textContent='0';
+}
+function sign(){expression='-('+expression+')';$('expression').textContent=expression}
+function mode(sci){
+ $('science').classList.toggle('show',sci);
+ $('basicTab').classList.toggle('active',!sci);
+ $('sciTab').classList.toggle('active',sci);
+ $('modeLabel').textContent=(sci?'SCIENTIFIC':'STANDARD')+' MODE · '+$('angle').value;
+}
+function updateMode(){ $('modeLabel').textContent=$('modeLabel').textContent.split(' · ')[0]+' · '+$('angle').value; }
+
+function factorial(n){
+ if(n<0||n>170||!Number.isInteger(n))throw Error('Invalid factorial');
+ let r=1;for(let i=2;i<=n;i++)r*=i;return r;
+}
+function calculate(){
+ if(!expression)return;
+ try{
+  let s=expression;
+  s=s.replace(/×/g,'*').replace(/÷/g,'/');
+  s=s.replace(/π/g,'Math.PI');
+  s=s.replace(/\bsqrt\(/g,'Math.sqrt(');
+  s=s.replace(/\blog\(/g,'Math.log10(');
+  s=s.replace(/\bln\(/g,'Math.log(');
+  s=s.replace(/\bsin\(/g,'Math.sin(');
+  s=s.replace(/\bcos\(/g,'Math.cos(');
+  s=s.replace(/\btan\(/g,'Math.tan(');
+  if($('angle').value==='DEG'){
+   s=s.replace(/Math.sin\(([^()]*)\)/g,'Math.sin(($1)*Math.PI/180)');
+   s=s.replace(/Math.cos\(([^()]*)\)/g,'Math.cos(($1)*Math.PI/180)');
+   s=s.replace(/Math.tan\(([^()]*)\)/g,'Math.tan(($1)*Math.PI/180)');
+  }
+  s=s.replace(/\^/g,'**');
+  s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+  s=s.replace(/(\d+)!/g,'factorial($1)');
+  if(!/^[0-9+\-*/().,%\sA-Za-z_*]+$/.test(s))throw Error('Invalid input');
+  let answer=Function('factorial','return ('+s+')')(factorial);
+  if(!Number.isFinite(answer))throw Error('Math error');
+  answer=Number(answer.toPrecision(12));
+  $('result').textContent=answer;
+  historyData.unshift({expression,result:answer});
+  renderHistory();
+ }catch(e){$('result').textContent='Error';}
+}
+function renderHistory(){
+ $('historyList').innerHTML=historyData.length?historyData.map(x=>'<div class="historyitem">'+x.expression+' <b>'+x.result+'</b></div>').join(''):'No calculations yet.';
+}
+function showPanel(id){$(id).classList.add('show')}
+function hidePanels(){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'))}
+function percentage(){
+ let n=Number($('number').value),p=Number($('percent').value);
+ $('toolResult').textContent='Result: '+(n*p/100);
+}
+function discountCalc(){
+ let p=Number($('price').value),d=Number($('discount').value);
+ $('discountResult').textContent='Final price: '+(p-p*d/100);
+}
+document.addEventListener('keydown',e=>{
+ if(/^[0-9.]$/.test(e.key))add(e.key);
+ if(['+','-','*','/','(',')','%'].includes(e.key))add(e.key);
+ if(e.key==='Enter')calculate();
+ if(e.key==='Backspace'){expression=expression.slice(0,-1);$('expression').textContent=expression}
+ if(e.key==='Escape')clearCalc();
+});
+</script>
+</body>
+</html>
